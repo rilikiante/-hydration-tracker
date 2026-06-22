@@ -104,22 +104,24 @@ def init_db():
 
 def seed_data():
     conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
+    cur = conn.cursor()
     # Check if already seeded
-    if c.execute("SELECT COUNT(*) FROM matches").fetchone()[0] > 0:
+    if cur.execute("SELECT COUNT(*) FROM matches").fetchone()[0] > 0:
         conn.close()
         return
+    # Build lookup
+    team_codes = {name: code for grp, teams in TEAMS.items() for name, code in teams}
     # Seed matches
     for idx, (g, t1, t2, d, t, v) in enumerate(GROUP_MATCHES, 1):
-        c1 = next(c for grp, teams in TEAMS.items() for name, code in teams if name == t1)[1]
-        c2 = next(c for grp, teams in TEAMS.items() for name, code in teams if name == t2)[1]
-        c.execute('''INSERT INTO matches (match_id, group_name, team1, code1, team2, code2, match_date, match_time, venue, status)
+        c1 = team_codes.get(t1, "UNK")
+        c2 = team_codes.get(t2, "UNK")
+        cur.execute('''INSERT INTO matches (match_id, group_name, team1, code1, team2, code2, match_date, match_time, venue, status)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
                   (f"WC26-{idx:03d}", g, t1, c1, t2, c2, d, t, v, "scheduled"))
     # Seed standings
     for g, teams in TEAMS.items():
         for name, code in teams:
-            c.execute('''INSERT INTO standings (group_name, team, code) VALUES (?, ?, ?)''', (g, name, code))
+            cur.execute('''INSERT INTO standings (group_name, team, code) VALUES (?, ?, ?)''', (g, name, code))
     # Seed some realistic scorers
     scorers = [
         ("Lionel Messi", "Argentina", "ARG", 3, 1),
@@ -131,7 +133,7 @@ def seed_data():
         ("Lautaro Martinez", "Argentina", "ARG", 2, 0),
     ]
     for p, t, c, g, a in scorers:
-        c.execute('''INSERT INTO scorers (player, team, code, goals, assists) VALUES (?, ?, ?, ?, ?)''', (p, t, c, g, a))
+        cur.execute('''INSERT INTO scorers (player, team, code, goals, assists) VALUES (?, ?, ?, ?, ?)''', (p, t, c, g, a))
     conn.commit()
     conn.close()
     generate_odds()
@@ -156,33 +158,32 @@ def generate_odds():
 def simulate_completed_matches():
     """Simulate matches that have already passed (before June 22)"""
     conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
+    cur = conn.cursor()
     today = date(2026, 6, 22)
-    past = c.execute("SELECT match_id, match_date, team1, team2 FROM matches WHERE match_date < ?", (today.strftime("%Y-%m-%d"),)).fetchall()
+    past = cur.execute("SELECT match_id, match_date, team1, team2 FROM matches WHERE match_date < ?", (today.strftime("%Y-%m-%d"),)).fetchall()
     for mid, d, t1, t2 in past:
         s1, s2 = random_score(t1, t2)
-        c.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ? WHERE match_id = ?",
+        cur.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ? WHERE match_id = ?",
                   ("finished", s1, s2, mid))
-        update_standings(c, t1, t2, s1, s2)
+        update_standings(cur, t1, t2, s1, s2)
     # Simulate matches ON June 22 (some in progress, some finished)
-    today_matches = c.execute("SELECT match_id, match_time, team1, team2 FROM matches WHERE match_date = ?", (today.strftime("%Y-%m-%d"),)).fetchall()
+    today_matches = cur.execute("SELECT match_id, match_time, team1, team2 FROM matches WHERE match_date = ?", (today.strftime("%Y-%m-%d"),)).fetchall()
     for mid, mt, t1, t2 in today_matches:
         hour = int(mt.split(":")[0])
-        if hour < 14:  # Already finished (14:00 match is later, but let's say 17:00 is live)
+        if hour < 14:  # Already finished
             s1, s2 = random_score(t1, t2)
-            c.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ? WHERE match_id = ?",
+            cur.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ? WHERE match_id = ?",
                       ("finished", s1, s2, mid))
-            update_standings(c, t1, t2, s1, s2)
+            update_standings(cur, t1, t2, s1, s2)
         elif hour == 14:
-            # LIVE match (14:00 started, ~16:00 now, so 75+ min)
+            # LIVE match
             s1, s2 = random_score(t1, t2)
-            c.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ?, elapsed = ? WHERE match_id = ?",
+            cur.execute("UPDATE matches SET status = ?, score1 = ?, score2 = ?, elapsed = ? WHERE match_id = ?",
                       ("live", s1, s2, 78, mid))
     conn.commit()
     conn.close()
 
 def random_score(t1, t2):
-    # Weighted by team strength
     strength = {"Argentina": 0.9, "Brazil": 0.9, "France": 0.9, "Spain": 0.85, "Germany": 0.85,
                 "Portugal": 0.85, "England": 0.85, "Italy": 0.8, "Netherlands": 0.8,
                 "Belgium": 0.8, "Uruguay": 0.75, "Colombia": 0.7, "Mexico": 0.7, "USA": 0.7,
@@ -192,21 +193,19 @@ def random_score(t1, t2):
                 "Saudi Arabia": 0.45, "Algeria": 0.45, "Panama": 0.4, "Indonesia": 0.35}
     w1 = strength.get(t1, 0.5)
     w2 = strength.get(t2, 0.5)
-    s1 = int(random.poissonvariate(w1 * 2)) if hasattr(random, 'poissonvariate') else int(random.gauss(w1 * 1.5, 0.8))
-    s2 = int(random.gauss(w2 * 1.5, 0.8))
-    s1 = max(0, s1)
-    s2 = max(0, s2)
+    s1 = max(0, round(random.gauss(w1 * 1.5, 0.8)))
+    s2 = max(0, round(random.gauss(w2 * 1.5, 0.8)))
     return s1, s2
 
-def update_standings(c, t1, t2, s1, s2):
+def update_standings(cur, t1, t2, s1, s2):
     for team, sc, con in [(t1, s1, s2), (t2, s2, s1)]:
-        c.execute("UPDATE standings SET played = played + 1, gf = gf + ?, ga = ga + ? WHERE team = ?", (sc, con, team))
+        cur.execute("UPDATE standings SET played = played + 1, gf = gf + ?, ga = ga + ? WHERE team = ?", (sc, con, team))
         if sc > con:
-            c.execute("UPDATE standings SET won = won + 1, points = points + 3, gd = gd + ? WHERE team = ?", (sc - con, team))
+            cur.execute("UPDATE standings SET won = won + 1, points = points + 3, gd = gd + ? WHERE team = ?", (sc - con, team))
         elif sc == con:
-            c.execute("UPDATE standings SET drawn = drawn + 1, points = points + 1 WHERE team = ?", (team,))
+            cur.execute("UPDATE standings SET drawn = drawn + 1, points = points + 1 WHERE team = ?", (team,))
         else:
-            c.execute("UPDATE standings SET lost = lost + 1, gd = gd - ? WHERE team = ?", (con - sc, team))
+            cur.execute("UPDATE standings SET lost = lost + 1, gd = gd - ? WHERE team = ?", (con - sc, team))
 
 def get_db():
     conn = sqlite3.connect(DB_FILE)
