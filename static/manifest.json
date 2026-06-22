@@ -1,0 +1,21 @@
+{
+  "name": "Hydration Tracker",
+  "short_name": "Hydration",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4a7.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/144x144/1f4a7.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    }
+  ]
+}

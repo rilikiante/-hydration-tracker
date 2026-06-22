@@ -351,6 +351,27 @@ footer {
     font-size: 0.9rem;
 }
 
+/* Alarm flash effect */
+body.alarm-mode {
+    animation: alarmFlash 0.8s infinite alternate;
+}
+
+@keyframes alarmFlash {
+    from { background-color: #0f172a; }
+    to { background-color: #450a0a; }
+}
+
+body.alarm-mode .timer-card {
+    animation: cardShake 0.4s infinite;
+    border-color: var(--danger);
+}
+
+@keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
     width: 8px;

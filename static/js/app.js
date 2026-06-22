@@ -22,6 +22,22 @@ const intervalInput = document.getElementById('interval-input');
 const goalInput = document.getElementById('goal-input');
 const saveSettingsBtn = document.getElementById('save-settings');
 
+// Register Service Worker for PWA
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/static/sw.js').catch(console.error);
+}
+
+// Wake Lock to keep screen on
+let wakeLock = null;
+async function requestWakeLock() {
+    try {
+        if ('wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+        }
+    } catch (e) { console.log('Wake lock not supported'); }
+}
+requestWakeLock();
+
 // Initialize
 async function init() {
     await loadStats();
@@ -140,7 +156,7 @@ function updateTimer() {
         if (!notified) {
             showAlert();
             sendNotification('Hydration Reminder', 'Time to drink a glass of water!');
-            playBeep();
+            startAlarm();
             notified = true;
         }
     } else {
@@ -182,6 +198,7 @@ async function logDrink() {
             nextReminderTime = new Date(Date.now() + intervalHours * 3600 * 1000);
             notified = false;
             hideAlert();
+            stopAlarm();
             timerDisplay.classList.remove('overdue');
             ringFill.style.stroke = 'var(--ring-fill)';
             
@@ -194,30 +211,69 @@ async function logDrink() {
 }
 
 // Notifications
+let alarmInterval = null;
+let isAlarmOn = false;
+
 function requestNotificationPermission() {
+    // Mobile Safari fallback: just enable our custom alarm system
     if (!('Notification' in window)) {
-        alert('Your browser does not support notifications.');
+        enableAlarmSystem();
         return;
     }
     Notification.requestPermission().then(permission => {
         if (permission === 'granted') {
-            notifyBtn.textContent = '🔔 Reminders On';
-            notifyBtn.classList.add('active');
+            enableAlarmSystem();
+        } else {
+            // Even if denied, enable visual/vibration alarm
+            enableAlarmSystem();
         }
     });
 }
 
+function enableAlarmSystem() {
+    notifyBtn.textContent = '🔔 Reminders On';
+    notifyBtn.classList.add('active');
+    requestWakeLock();
+}
+
 function sendNotification(title, body) {
-    if (Notification.permission === 'granted') {
-        new Notification(title, {
-            body: body,
-            icon: '💧',
-            badge: '💧'
-        });
+    if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+            new Notification(title, { body: body, icon: '💧' });
+        } catch(e) {}
     }
 }
 
-// Simple beep using Web Audio API
+// Aggressive alarm for mobile
+function startAlarm() {
+    if (isAlarmOn) return;
+    isAlarmOn = true;
+    
+    // Vibration pattern
+    if ('vibrate' in navigator) {
+        navigator.vibrate([500, 300, 500, 300, 500, 300, 1000]);
+    }
+    
+    // Looping beep
+    playBeep();
+    alarmInterval = setInterval(() => {
+        playBeep();
+        if ('vibrate' in navigator) navigator.vibrate([500, 300, 500]);
+    }, 2000);
+    
+    // Visual flash
+    document.body.classList.add('alarm-mode');
+}
+
+function stopAlarm() {
+    isAlarmOn = false;
+    if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+    }
+    document.body.classList.remove('alarm-mode');
+}
+
 function playBeep() {
     try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -227,13 +283,14 @@ function playBeep() {
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.type = 'sine';
+        osc.type = 'square';
         osc.frequency.setValueAtTime(880, ctx.currentTime);
         osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
         osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.6);
     } catch (e) {
         console.log('Audio play failed', e);
     }
