@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydration Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💧 Hydration Tracker</h1>
+            <p class="subtitle">Stay refreshed every 2 hours</p>
+        </header>
+
+        <main>
+            <section class="timer-card">
+                <div class="timer-ring">
+                    <svg class="progress-ring" width="260" height="260">
+                        <circle class="progress-ring-bg" cx="130" cy="130" r="120"></circle>
+                        <circle class="progress-ring-fill" cx="130" cy="130" r="120"></circle>
+                    </svg>
+                    <div class="timer-content">
+                        <div id="timer-display" class="timer-display">02:00:00</div>
+                        <div id="timer-label" class="timer-label">until next glass</div>
+                    </div>
+                </div>
+
+                <div class="timer-actions">
+                    <button id="drink-btn" class="btn btn-primary">
+                        <span class="btn-icon">🥤</span>
+                        I Drank a Glass
+                    </button>
+                    <button id="notify-btn" class="btn btn-secondary">
+                        <span class="btn-icon">🔔</span>
+                        Enable Reminders
+                    </button>
+                </div>
+
+                <div id="alert-box" class="alert-box hidden">
+                    <div class="alert-content">
+                        <span class="alert-icon">💧</span>
+                        <span>Time to drink water!</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="glasses-count">0</div>
+                    <div class="stat-label">Glasses Today</div>
+                    <div class="progress-bar">
+                        <div id="daily-progress" class="progress-fill"></div>
+                    </div>
+                    <div class="goal-text">Goal: <span id="goal-display">8</span> glasses</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-value" id="last-drink">--:--</div>
+                    <div class="stat-label">Last Drink</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-value" id="streak-count">0</div>
+                    <div class="stat-label">Daily Streak</div>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <h2>📅 Recent History</h2>
+                <div id="history-list" class="history-list">
+                    <p class="empty-state">No glasses logged yet today.</p>
+                </div>
+            </section>
+
+            <section class="settings-section">
+                <h2>⚙️ Settings</h2>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="interval-input">Reminder Interval (hours)</label>
+                        <input type="number" id="interval-input" min="1" max="12" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-input">Daily Goal (glasses)</label>
+                        <input type="number" id="goal-input" min="1" max="20" value="8">
+                    </div>
+                    <button id="save-settings" class="btn btn-small">Save Settings</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Keep your body happy — one glass at a time.</p>
+        </footer>
+    </div>
+
+    <audio id="alert-sound" preload="auto">
+        <source src="{{ url_for('static', filename='audio/drop.mp3') }}" type="audio/mpeg">
+    </audio>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
