@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Agent — AI Outreach System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🤖 Client Agent</h1>
+    <p class="subtitle">Find leads. Generate outreach. Close deals.</p>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Lead</button>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total Leads</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-contacted">0</div><div class="stat-label">Contacted</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-followup">0</div><div class="stat-label">Follow-ups Due</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-won">0</div><div class="stat-label">Won</div></div>
+  </section>
+
+  <section class="board">
+    <div class="column" data-status="new">
+      <div class="column-header"><span class="dot dot-new"></span>New</div>
+      <div class="column-body" id="col-new"></div>
+    </div>
+    <div class="column" data-status="contacted">
+      <div class="column-header"><span class="dot dot-contacted"></span>Contacted</div>
+      <div class="column-body" id="col-contacted"></div>
+    </div>
+    <div class="column" data-status="follow-up">
+      <div class="column-header"><span class="dot dot-followup"></span>Follow-up</div>
+      <div class="column-body" id="col-follow-up"></div>
+    </div>
+    <div class="column" data-status="won">
+      <div class="column-header"><span class="dot dot-won"></span>Won</div>
+      <div class="column-body" id="col-won"></div>
+    </div>
+    <div class="column" data-status="lost">
+      <div class="column-header"><span class="dot dot-lost"></span>Lost</div>
+      <div class="column-body" id="col-lost"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Add Lead Modal -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <div class="modal-header"><h2>Add New Lead</h2><button class="close-btn" onclick="closeAddModal()">×</button></div>
+    <form id="addForm" onsubmit="submitLead(event)">
+      <div class="form-grid">
+        <div class="form-group"><label>Your Name</label><input type="text" id="a-my_name" required placeholder="How you sign messages"></div>
+        <div class="form-group"><label>Your Service</label><input type="text" id="a-my_service" required placeholder="What you help them with"></div>
+        <div class="form-group"><label>Lead Name</label><input type="text" id="a-name" required placeholder="Person's name"></div>
+        <div class="form-group"><label>Business Name</label><input type="text" id="a-business_name" required placeholder="Company"></div>
+        <div class="form-group"><label>Industry</label><select id="a-industry" required>
+          <option value="restaurant">Restaurant / Food</option>
+          <option value="salon">Beauty / Salon</option>
+          <option value="e-commerce">E-commerce</option>
+          <option value="coaching">Coaching / Consulting</option>
+          <option value="tech">Tech / SaaS</option>
+          <option value="real estate">Real Estate</option>
+          <option value="fitness">Fitness / Gym</option>
+          <option value="default">Other</option>
+        </select></div>
+        <div class="form-group"><label>Website</label><input type="url" id="a-website" placeholder="https://..."></div>
+        <div class="form-group"><label>Contact</label><input type="text" id="a-contact" required placeholder="Email, LinkedIn, or WhatsApp"></div>
+        <div class="form-group"><label>Priority</label><select id="a-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+        <div class="form-group full"><label>Pain Point / Observed Problem</label><input type="text" id="a-pain_point" placeholder="What problem can you solve for them?"></div>
+        <div class="form-group full"><label>Notes</label><textarea id="a-notes" rows="2" placeholder="Any extra context..."></textarea></div>
+      </div>
+      <div class="modal-actions"><button type="submit" class="btn btn-primary">Save Lead</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Outreach Modal -->
+<div class="modal" id="outreachModal">
+  <div class="modal-content wide">
+    <div class="modal-header"><h2>Generate Outreach</h2><button class="close-btn" onclick="closeOutreachModal()">×</button></div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('email')">📧 Email</button>
+      <button class="tab-btn" onclick="switchTab('linkedin')">💼 LinkedIn</button>
+      <button class="tab-btn" onclick="switchTab('whatsapp')">💬 WhatsApp</button>
+    </div>
+    <div class="tab-content" id="tab-email">
+      <textarea class="message-box" id="msg-email" readonly></textarea>
+      <button class="btn btn-secondary" onclick="copyMsg('msg-email')">Copy Email</button>
+      <button class="btn btn-primary" onclick="logOutreach('email')">Mark as Sent</button>
+    </div>
+    <div class="tab-content hidden" id="tab-linkedin">
+      <textarea class="message-box" id="msg-linkedin" readonly></textarea>
+      <button class="btn btn-secondary" onclick="copyMsg('msg-linkedin')">Copy LinkedIn DM</button>
+      <button class="btn btn-primary" onclick="logOutreach('linkedin')">Mark as Sent</button>
+    </div>
+    <div class="tab-content hidden" id="tab-whatsapp">
+      <textarea class="message-box" id="msg-whatsapp" readonly></textarea>
+      <button class="btn btn-secondary" onclick="copyMsg('msg-whatsapp')">Copy WhatsApp</button>
+      <button class="btn btn-primary" onclick="logOutreach('whatsapp')">Mark as Sent</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
