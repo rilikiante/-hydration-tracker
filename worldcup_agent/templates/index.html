@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Tracker</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="wc-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="wc-logo">🏆</div>
+        <div class="title-block">
+          <h1>FIFA WORLD CUP 2026</h1>
+          <p class="subtitle">USA • Canada • Mexico</p>
+        </div>
+      </div>
+      <div class="live-ticker" id="live-ticker">
+        <span class="live-dot"></span>
+        <span id="ticker-text">Loading live matches...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('matches')">⚽ Matches</button>
+    <button class="tab-btn" onclick="switchTab('odds')">📊 Odds</button>
+    <button class="tab-btn" onclick="switchTab('bets')">💰 Bets</button>
+    <button class="tab-btn" onclick="switchTab('standings')">🏅 Standings</button>
+  </nav>
+
+  <main class="main-content">
+    <!-- Matches Tab -->
+    <section class="tab-panel active" id="panel-matches">
+      <div class="filters">
+        <button class="filter-pill active" onclick="filterMatches('all')">All</button>
+        <button class="filter-pill" onclick="filterMatches('live')">🔴 Live</button>
+        <button class="filter-pill" onclick="filterMatches('today')">Today</button>
+        <button class="filter-pill" onclick="filterMatches('upcoming')">Upcoming</button>
+        <button class="filter-pill" onclick="filterMatches('finished')">Finished</button>
+      </div>
+      <div class="matches-grid" id="matches-grid"></div>
+    </section>
+
+    <!-- Odds Tab -->
+    <section class="tab-panel" id="panel-odds">
+      <div class="odds-header">
+        <h2>Odds Comparison</h2>
+        <p>Compare odds across bookmakers to find the best value</p>
+      </div>
+      <div class="odds-table-wrapper">
+        <table class="odds-table" id="odds-table">
+          <thead>
+            <tr><th>Match</th><th class="book-col">SportyBet</th><th class="book-col">Bet9ja</th><th class="book-col">1xBet</th><th class="book-col">Betway</th><th class="book-col">Bet365</th><th class="best-col">Best Pick</th></tr>
+          </thead>
+          <tbody id="odds-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bets Tab -->
+    <section class="tab-panel" id="panel-bets">
+      <div class="bets-header">
+        <h2>My Bets</h2>
+        <button class="btn btn-primary" onclick="openBetModal()">+ New Bet</button>
+      </div>
+      <div class="bets-stats" id="bets-stats"></div>
+      <div class="bets-list" id="bets-list"></div>
+    </section>
+
+    <!-- Standings Tab -->
+    <section class="tab-panel" id="panel-standings">
+      <div class="standings-grid" id="standings-grid"></div>
+      <div class="scorers-section">
+        <h3>⚽ Top Scorers</h3>
+        <div class="scorers-list" id="scorers-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Match Detail Modal -->
+<div class="modal" id="matchModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <button class="close-btn" onclick="closeMatchModal()">×</button>
+    </div>
+    <div class="match-detail" id="match-detail"></div>
+    <div class="odds-comparison" id="modal-odds"></div>
+  </div>
+</div>
+
+<!-- Bet Modal -->
+<div class="modal" id="betModal">
+  <div class="modal-content narrow">
+    <div class="modal-header"><h3>Place a Bet</h3><button class="close-btn" onclick="closeBetModal()">×</button></div>
+    <form id="betForm" onsubmit="submitBet(event)">
+      <div class="form-group"><label>Match</label><select id="bet-match" required></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Bookmaker</label><select id="bet-bookmaker"><option>SportyBet</option><option>Bet9ja</option><option>1xBet</option><option>Betway</option><option>Bet365</option></select></div>
+        <div class="form-group"><label>Pick</label><select id="bet-pick"><option value="home">Home Win</option><option value="draw">Draw</option><option value="away">Away Win</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Stake ($)</label><input type="number" id="bet-stake" min="1" step="0.5" required></div>
+        <div class="form-group"><label>Odds</label><input type="number" id="bet-odds" min="1.01" step="0.01" required></div>
+      </div>
+      <div class="form-group"><label>Notes</label><input type="text" id="bet-notes" placeholder="Why you picked this..."></div>
+      <button type="submit" class="btn btn-primary full">Save Bet</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
