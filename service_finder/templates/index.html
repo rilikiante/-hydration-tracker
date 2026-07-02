@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Finder Agent</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="sf-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="sf-logo">🕵️</div>
+        <div class="title-block">
+          <h1>Service Finder Agent</h1>
+          <p class="subtitle">Find providers on Instagram • Send to WhatsApp</p>
+        </div>
+      </div>
+      <button class="btn btn-icon" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="search-section">
+      <div class="search-card">
+        <div class="form-row">
+          <div class="form-group full">
+            <label>What do you need?</label>
+            <input type="text" id="search-service" placeholder="e.g. barber, caterer, photographer, mechanic" value="">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Where?</label>
+            <input type="text" id="search-location" placeholder="e.g. Lagos, Ikeja, Lekki" value="Lagos">
+          </div>
+          <div class="form-group btn-group">
+            <button class="btn btn-primary" onclick="runSearch()">
+              🔍 Search Instagram
+            </button>
+          </div>
+        </div>
+        <div class="quick-chips">
+          <span class="chip-label">Quick:</span>
+          <button class="chip" onclick="quickSearch('barber')">Barber</button>
+          <button class="chip" onclick="quickSearch('caterer')">Caterer</button>
+          <button class="chip" onclick="quickSearch('photographer')">Photographer</button>
+          <button class="chip" onclick="quickSearch('makeup artist')">Makeup</button>
+          <button class="chip" onclick="quickSearch('plumber')">Plumber</button>
+          <button class="chip" onclick="quickSearch('mechanic')">Mechanic</button>
+          <button class="chip" onclick="quickSearch('tailor')">Tailor</button>
+          <button class="chip" onclick="quickSearch('event planner')">Events</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section">
+      <div class="results-header" id="results-header" style="display:none">
+        <h2>Found <span id="result-count">0</span> providers</h2>
+        <div class="results-actions">
+          <button class="btn btn-secondary btn-small" onclick="selectAll()">Select All</button>
+          <button class="btn btn-whatsapp" onclick="sendToWhatsApp()">📱 Send to WhatsApp</button>
+        </div>
+      </div>
+      <div class="results-grid" id="results-grid"></div>
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <p>Searching Instagram profiles...</p>
+      </div>
+      <div class="empty-state" id="empty-state">
+        <p>Enter a service and location above to start hunting.</p>
+      </div>
+    </section>
+
+    <section class="history-section" id="history-section">
+      <h2>Recent Searches</h2>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>⚙️ Settings</h3>
+      <button class="close-btn" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Your WhatsApp Number (with country code)</label>
+        <input type="text" id="set-phone" placeholder="e.g. +2348012345678">
+        <p class="hint">Format: +234 followed by your number. This is where results will be sent.</p>
+      </div>
+      <div class="form-group">
+        <label>CallMeBot API Key (optional, for auto-send)</label>
+        <input type="text" id="set-callmebot" placeholder="Paste your API key here">
+        <p class="hint">Get free API key: <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank">callmebot.com</a> → text "I allow callmebot to send me messages" to +34 603 21 25 97</p>
+      </div>
+      <div class="form-group">
+        <label>Default Location</label>
+        <input type="text" id="set-location" placeholder="Lagos">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send Modal -->
+<div class="modal" id="sendModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📱 Send to WhatsApp</h3>
+      <button class="close-btn" onclick="closeSendModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="send-status">Preparing message...</p>
+      <div id="send-link-area" style="display:none; margin-top:1rem">
+        <a id="send-link" href="#" target="_blank" class="btn btn-whatsapp full">Open WhatsApp</a>
+        <p class="hint" style="margin-top:0.5rem">Click to open WhatsApp with the results ready to paste.</p>
+      </div>
+      <div id="send-auto-area" style="display:none; margin-top:1rem">
+        <p class="success-text">✅ Sent automatically via CallMeBot!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
